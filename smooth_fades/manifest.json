@@ -1,0 +1,14 @@
+{
+  "type": "plugin",
+  "domain": "smooth_fades",
+  "stage": "alpha",
+  "name": "Smooth Fades",
+  "description": "Fades the sound instead of cutting it when you skip, seek, pause, start or turn up the volume, on players that play through Sendspin. Replaces parts of the Sendspin provider while it is loaded. For Music Assistant 2.11.",
+  "codeowners": ["@marcus-drake"],
+  "provides": [],
+  "requirements": [],
+  "depends_on": "sendspin",
+  "documentation": "https://github.com/marcus-drake/music-assistant-smooth-fades#readme",
+  "icon": "mdi-chart-bell-curve-cumulative",
+  "multi_instance": false
+}

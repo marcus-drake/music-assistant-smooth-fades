@@ -1,0 +1,24 @@
+{
+  "config_entries": {
+    "skip_fade_duration": {
+      "label": "Skip (seconds)",
+      "description": "How long the two songs overlap when you skip to the next, the previous or another song. Needs crossfade on for the player. 0 turns this fade off."
+    },
+    "seek_fade_duration": {
+      "label": "Seek (seconds)",
+      "description": "How long the two positions overlap when you move within a song. 0 turns this fade off."
+    },
+    "pause_fade_duration": {
+      "label": "Pause (seconds)",
+      "description": "How long the music takes to fade out when you pause. 0 turns this fade off."
+    },
+    "start_fade_duration": {
+      "label": "Start (seconds)",
+      "description": "How long the music takes to fade in when it starts, also after a pause. 0 turns this fade off."
+    },
+    "volume_fade_duration": {
+      "label": "Volume up (seconds)",
+      "description": "How long the volume takes to rise when you turn it up. Turning it down is immediate. 0 turns this fade off."
+    }
+  }
+}

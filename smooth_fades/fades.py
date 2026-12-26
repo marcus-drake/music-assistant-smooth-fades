@@ -200,7 +200,9 @@ async def place_crossfade(
         if (cut := await cut_playing(crossfade.duration_us)) is None:
             return False
         tail = cut[0]
-        crossfade.stream = prepend_pcm(crossfade_pcm(tail, head, self._pcm_format), stream)
+        # in a thread, since the event loop plays the audio of all players
+        faded = await asyncio.to_thread(crossfade_pcm, tail, head, self._pcm_format)
+        crossfade.stream = prepend_pcm(faded, stream)
         placed = True
         self.player.logger.debug(
             "Fading into %s over %.1fs",
@@ -218,7 +220,9 @@ async def _open_item(
 ) -> tuple[bytes, AsyncGenerator[bytes]] | None:
     """Open the audio of an item and read what the fade into it takes."""
     stream: AsyncGenerator[bytes] | None = None
-    head = b""
+    needed = self._pcm_size(duration_us)
+    head: list[bytes] = []
+    size = 0
     opened = False
     try:
         async with asyncio.timeout(_CROSSFADE_LOAD_TIMEOUT_S):
@@ -229,16 +233,17 @@ async def _open_item(
                 media, self._pcm_format, self.player.protocol_id
             )
             async for chunk in stream:
-                head += chunk
-                if self._duration_us(head, self._pcm_format) >= duration_us:
+                head.append(chunk)
+                size += len(chunk)
+                if size >= needed:
                     break
-        opened = bool(head)
+        opened = size > 0
     except (MusicAssistantError, TimeoutError) as err:
         self.player.logger.debug("Not fading into %s: %r", media.uri, err)
     finally:
         if not opened and stream is not None:
             await stream.aclose()
-    return (head, stream) if opened and stream is not None else None
+    return (b"".join(head), stream) if opened and stream is not None else None
 
 
 async def produce_pause_fade(
@@ -261,7 +266,9 @@ async def produce_pause_fade(
         if (cut := await cut_playing(LENGTHS.pause_us)) is not None and cut[0]:
             tail, cut_us, _ = cut
             frame_size = 4 * self._pcm_format.channels
-            faded = ramp_pcm(tail, self._pcm_format, 0, len(tail) // frame_size, fade_in=False)
+            faded = await asyncio.to_thread(
+                ramp_pcm, tail, self._pcm_format, 0, len(tail) // frame_size, fade_in=False
+            )
             duration_us = self._duration_us(faded, self._pcm_format)
             silence = self._silence_for_duration_us(_PAUSE_SILENCE_US)
             for pcm in iter_pcm_slices(
